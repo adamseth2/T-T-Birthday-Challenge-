@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T&T Date Night Hunt</title>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #f5ede0;
+    font-family: 'Gaegu', cursive;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px 16px;
+  }
+
+  .card {
+    background: #fffaf4;
+    border: 3px solid #2b2b2b;
+    border-radius: 18px;
+    max-width: 480px;
+    width: 100%;
+    padding: 28px 24px 32px;
+    box-shadow: 6px 6px 0px #2b2b2b;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 8px;
+    background: repeating-linear-gradient(
+      90deg,
+      #ff6b6b 0px, #ff6b6b 20px,
+      #ffd166 20px, #ffd166 40px,
+      #06d6a0 40px, #06d6a0 60px,
+      #118ab2 60px, #118ab2 80px
+    );
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 20px;
+    margin-top: 8px;
+  }
+
+  .header .emoji-row {
+    font-size: 28px;
+    letter-spacing: 6px;
+    margin-bottom: 6px;
+  }
+
+  .header h1 {
+    font-size: 30px;
+    font-weight: 700;
+    color: #2b2b2b;
+    line-height: 1.1;
+  }
+
+  .header .subtitle {
+    font-size: 16px;
+    color: #888;
+    margin-top: 4px;
+  }
+
+  .budget-badge {
+    background: #ffd166;
+    border: 2px solid #2b2b2b;
+    border-radius: 30px;
+    display: inline-block;
+    padding: 4px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    margin: 10px auto 18px;
+    box-shadow: 3px 3px 0 #2b2b2b;
+  }
+
+  .budget-row { text-align: center; }
+
+  .section { margin-bottom: 20px; }
+
+  .section-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    padding: 5px 14px;
+    border-radius: 8px;
+    display: inline-block;
+    margin-bottom: 10px;
+    border: 2px solid #2b2b2b;
+    box-shadow: 2px 2px 0 #2b2b2b;
+  }
+
+  .snack .section-title { background: #ff6b6b; }
+  .hotpot .section-title { background: #ff9f43; }
+  .explore .section-title { background: #06d6a0; }
+  .tiebreaker .section-title { background: #118ab2; }
+
+  .challenge {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #fff;
+    border: 2px solid #2b2b2b;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    box-shadow: 2px 2px 0 #2b2b2b;
+    position: relative;
+    transition: opacity 0.3s;
+  }
+
+  .challenge input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: #ff6b6b;
+    flex-shrink: 0;
+    margin-top: 3px;
+    cursor: pointer;
+  }
+
+  .challenge label {
+    font-size: 15px;
+    color: #2b2b2b;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .challenge label b { color: #ff6b6b; }
+
+  .challenge.done label {
+    text-decoration: line-through;
+    color: #aaa;
+  }
+
+  .tiebreaker-box {
+    background: #e8f4fd;
+    border: 2px dashed #118ab2;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 15px;
+    color: #2b2b2b;
+    line-height: 1.5;
+  }
+
+  /* progress bar */
+  .progress-wrap {
+    margin: 0 0 18px 0;
+  }
+  .progress-label {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 4px;
+    text-align: right;
+  }
+  .progress-bar-bg {
+    background: #e8ddd0;
+    border-radius: 20px;
+    height: 14px;
+    border: 2px solid #2b2b2b;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff6b6b, #ffd166);
+    border-radius: 20px;
+    transition: width 0.4s cubic-bezier(.4,2,.6,1);
+    width: 0%;
+  }
+
+  /* secret reward button */
+  .reward-section {
+    display: none;
+    text-align: center;
+    margin-top: 20px;
+    animation: popIn 0.5s cubic-bezier(.4,2,.6,1);
+  }
+  .reward-section.visible { display: block; }
+
+  @keyframes popIn {
+    0% { transform: scale(0.7); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .reward-btn {
+    background: #ff6b6b;
+    color: #fff;
+    border: 3px solid #2b2b2b;
+    border-radius: 14px;
+    padding: 14px 28px;
+    font-family: 'Gaegu', cursive;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 #2b2b2b;
+    transition: transform 0.1s, box-shadow 0.1s;
+    display: inline-block;
+  }
+  .reward-btn:active {
+    transform: translate(2px,2px);
+    box-shadow: 2px 2px 0 #2b2b2b;
+  }
+  .reward-btn:hover {
+    background: #ff4f4f;
+  }
+
+  .reward-result {
+    display: none;
+    margin-top: 16px;
+    background: #fff9e6;
+    border: 3px solid #ffd166;
+    border-radius: 14px;
+    padding: 18px 16px;
+    box-shadow: 4px 4px 0 #2b2b2b;
+    animation: popIn 0.4s cubic-bezier(.4,2,.6,1);
+  }
+  .reward-result.visible { display: block; }
+  .reward-result .dessert-emoji { font-size: 40px; display: block; margin-bottom: 6px; }
+  .reward-result h3 { font-size: 22px; color: #2b2b2b; margin-bottom: 4px; }
+  .reward-result p { font-size: 14px; color: #888; }
+  .reward-result .under { font-size: 13px; color: #06d6a0; font-weight: 700; margin-top: 6px; }
+
+  .confetti-msg {
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: #2b2b2b;
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 13px;
+    color: #bbb;
+    border-top: 2px dashed #e0d6c8;
+    padding-top: 14px;
+  }
+  .footer span { font-size: 18px; }
+
+  @media print {
+    body { background: white; padding: 0; }
+    .card { box-shadow: none; border: 2px solid #ccc; }
+    .challenge input[type="checkbox"] { display: none; }
+    .challenge { box-shadow: none; }
+    .reward-section, .progress-wrap { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="emoji-row">🛒 🥟 🍲 🧋</div>
+    <h1>T&T Date Night<br>Scavenger Hunt 💕</h1>
+    <p class="subtitle">no cheating or we're breaking up lol</p>
+  </div>
+
+  <div class="budget-row">
+    <div class="budget-badge">🎯 Goal: stay under $49.99 (because you're under 5ft 😂)</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label" id="progressLabel">0 / 14 done</div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+  </div>
+
+  <!-- SNACKS -->
+  <div class="section snack">
+    <div class="section-title">🍬 Snack Challenges</div>
+
+    <div class="challenge" id="c1">
+      <input type="checkbox" id="ch1" onchange="toggle('c1')">
+      <label for="ch1">Find a sweet snack neither of us has tried — <b>under $5</b>. First one to find it picks it, no arguments 😤</label>
+    </div>
+
+    <div class="challenge" id="c2">
+      <input type="checkbox" id="ch2" onchange="toggle('c2')">
+      <label for="ch2">Find the most <b>ennoying</b> looking drink flavor (grass jelly? salted plum??). We're both trying it, no backing out</label>
+    </div>
+
+    <div class="challenge" id="c3">
+      <input type="checkbox" id="ch3" onchange="toggle('c3')">
+      <label for="ch3">Grab a snack with packaging we literally cannot read. <b>No googling until after we eat it</b> 😭</label>
+    </div>
+
+    <div class="challenge" id="c4">
+      <input type="checkbox" id="ch4" onchange="toggle('c4')">
+      <label for="ch4">Each person picks one childhood-looking snack for the other to try. <b>No swapping.</b></label>
+    </div>
+
+    <div class="challenge" id="c5">
+      <input type="checkbox" id="ch5" onchange="toggle('c5')">
+      <label for="ch5">Find a snack that matches your partner's personality — <b>you gotta explain your pick out loud</b> 😭 no hiding</label>
+    </div>
+
+    <div class="challenge" id="c6">
+      <input type="checkbox" id="ch6" onchange="toggle('c6')">
+      <label for="ch6">Find something with an <b>animal on the packaging</b> — but it has to be a weird animal. A cow is not weird. Try again 🐾</label>
+    </div>
+
+    <div class="challenge" id="c7">
+      <input type="checkbox" id="ch7" onchange="toggle('c7')">
+      <label for="ch7">Find a snack with a <b>flavor combo that sounds wrong but might actually go hard</b> (like mango chili, or matcha cheese). It's going in the basket 🧪</label>
+    </div>
+  </div>
+
+  <!-- HOT POT -->
+  <div class="section hotpot">
+    <div class="section-title">🍲 Hot Pot Challenges</div>
+
+    <div class="challenge" id="c8">
+      <input type="checkbox" id="ch8" onchange="toggle('c8')">
+      <label for="ch8">Find <b>one ingredient</b> neither of us has cooked before. It's going in the pot, that's final</label>
+    </div>
+
+    <div class="challenge" id="c9">
+      <input type="checkbox" id="ch9" onchange="toggle('c9')">
+      <label for="ch9">Find the most <b>"what even is that"</b> item in the tofu/fish ball aisle. Look it up together lol</label>
+    </div>
+
+    <div class="challenge" id="c10">
+      <input type="checkbox" id="ch10" onchange="toggle('c10')">
+      <label for="ch10">Pick a <b>dipping sauce we've never used</b> and make a whole custom combo from scratch 🫙</label>
+    </div>
+
+    <div class="challenge" id="c11">
+      <input type="checkbox" id="ch11" onchange="toggle('c11')">
+      <label for="ch11">One person <b>closes their eyes in the snack aisle</b> — the other silently puts something in the basket. No peeking 😈 find out at checkout</label>
+    </div>
+  </div>
+
+  <!-- EXPLORE -->
+  <div class="section explore">
+    <div class="section-title">🗺️ Explore the Store</div>
+
+    <div class="challenge" id="c12">
+      <input type="checkbox" id="ch12" onchange="toggle('c12')">
+      <label for="ch12">Find something in the frozen aisle that looks like a <b>full meal</b> we'd actually cook one day — screenshot it for the vision board</label>
+    </div>
+
+    <div class="challenge" id="c13">
+      <input type="checkbox" id="ch13" onchange="toggle('c13')">
+      <label for="ch13">Spot the <b>most aesthetic packaging</b> in the whole store. Whoever wins — the other person has to buy it 😌</label>
+    </div>
+
+    <div class="challenge" id="c14">
+      <input type="checkbox" id="ch14" onchange="toggle('c14')">
+      <label for="ch14">Find a product with the <b>longest ingredient list</b>. Try to pronounce the third-to-last ingredient out loud 💀</label>
+    </div>
+  </div>
+
+  <!-- TIEBREAKER -->
+  <div class="section tiebreaker">
+    <div class="section-title">🏆 Tiebreaker</div>
+    <div class="tiebreaker-box">
+      At checkout — whoever's items add up <b>closest to $10 without going over</b> wins. Loser has to carry all the bags. No complaining 😂
+    </div>
+  </div>
+
+  <!-- SECRET REWARD -->
+  <div class="reward-section" id="rewardSection">
+    <p class="confetti-msg">🎉 you actually did it omg 🎉<br>claim your reward:</p>
+    <button class="reward-btn" onclick="revealDessert()">🎂 Pick Our Bakery Dessert</button>
+    <div class="reward-result" id="rewardResult">
+      <span class="dessert-emoji" id="dessertEmoji"></span>
+      <h3 id="dessertName"></h3>
+      <p id="dessertDesc"></p>
+      <p class="under">under $15 👌 go get it from the bakery!</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>🥢</span> have fun and don't be ennoying <span>🥢</span><br>
+    made with love (and mild chaos)
+  </div>
+</div>
+
+<script>
+  const TOTAL = 14;
+
+  const desserts = [
+    { emoji: "🍰", name: "Matcha Roll Cake", desc: "soft, not too sweet, very aesthetic. you'll take 10 pics of it" },
+    { emoji: "🧁", name: "Egg Tarts (box of 6)", desc: "warm, flaky, classic. the ones at T&T go hard every time" },
+    { emoji: "🎂", name: "Mango Mousse Cake", desc: "fruity, creamy, dangerous. you won't stop at one slice" },
+    { emoji: "🍮", name: "Pandan Layer Cake", desc: "lowkey the most underrated thing in the bakery. trust" },
+    { emoji: "🥐", name: "Pineapple Bun + Butter", desc: "warm pineapple bun sliced with a cold butter slab. that's it. that's the dessert 🧈" },
+    { emoji: "🍡", name: "Mochi Assortment", desc: "soft, chewy, comes in a little tray. dangerous to share. pick your flavors wisely" },
+    { emoji: "🍞", name: "Hokkaido Milk Bread Loaf", desc: "take it home, toast it, put butter on it. best $6 you'll ever spend" },
+    { emoji: "🎑", name: "Sesame Ball (Jin Deui)", desc: "fried, crispy outside, chewy inside, filled with red bean or lotus. iconic" },
+  ];
+
+  function toggle(id) {
+    const el = document.getElementById(id);
+    const cb = el.querySelector('input[type="checkbox"]');
+    el.classList.toggle('done', cb.checked);
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const checked = document.querySelectorAll('.challenge input[type="checkbox"]:checked').length;
+    const pct = (checked / TOTAL) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = checked + ' / ' + TOTAL + ' done';
+
+    const reward = document.getElementById('rewardSection');
+    if (checked === TOTAL) {
+      reward.classList.add('visible');
+      reward.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+      reward.classList.remove('visible');
+      document.getElementById('rewardResult').classList.remove('visible');
+    }
+  }
+
+  function revealDessert() {
+    const pick = desserts[Math.floor(Math.random() * desserts.length)];
+    document.getElementById('dessertEmoji').textContent = pick.emoji;
+    document.getElementById('dessertName').textContent = pick.name;
+    document.getElementById('dessertDesc').textContent = pick.desc;
+    const result = document.getElementById('rewardResult');
+    result.classList.add('visible');
+    result.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+</script>
+</body>
+</html>
